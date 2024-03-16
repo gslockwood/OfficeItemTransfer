@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34408.163
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OfficeItemTransfer", "OfficeItemTransfer\OfficeItemTransfer.csproj", "{ED2F59B7-6A41-404B-B605-99DE7A281676}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Office Form App", "Office Form App\Office Form App.csproj", "{770ADB12-2CEE-4848-84EC-363065ED2ABD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{ED2F59B7-6A41-404B-B605-99DE7A281676}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ED2F59B7-6A41-404B-B605-99DE7A281676}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ED2F59B7-6A41-404B-B605-99DE7A281676}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ED2F59B7-6A41-404B-B605-99DE7A281676}.Release|Any CPU.Build.0 = Release|Any CPU
+		{770ADB12-2CEE-4848-84EC-363065ED2ABD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{770ADB12-2CEE-4848-84EC-363065ED2ABD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{770ADB12-2CEE-4848-84EC-363065ED2ABD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{770ADB12-2CEE-4848-84EC-363065ED2ABD}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {D214B14F-BB83-492D-8C9B-E0EF197FB474}
+	EndGlobalSection
+EndGlobal

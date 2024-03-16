@@ -1,0 +1,216 @@
+{
+	"ExcelFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\HelloWorld TEST.xlsx",
+	"WordFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\Membership Best.dotx",
+	"DestinationPath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\",
+	"FileNames": {
+		"Sheet": "Sheet1",
+		"ExcelNamedRangeName": "FileNames"
+	},
+	"Sources": {
+		"PowerPoint": {
+			"ExcelFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\Intoduction Slide.pptx",
+			"WordFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\SingleFileTest.docx",
+			"DestinationPath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\",
+			"Slides": [
+				{
+					"Name": "Slide2",
+					"XferObjects": [
+						{
+							"ExcelNamedRangeName": "BarChart4Categories",
+							"WordOutput": {
+								"WordBookmarkName": "InterestingChartBookmark",
+								"ObjectTransferType": true
+							}
+						}
+					]
+				},
+				{
+					"Name": "Slide3",
+					"XferObjects": [
+						{
+							"ExcelNamedRangeName": "Slide3",
+							"WordOutput": {
+								"WordBookmarkName": "WimbledonFederer",
+								"ObjectTransferType": true
+							}
+						}
+					]
+				}
+			]
+		},
+		"WordXXX": {
+			"ExcelFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\Intoduction Slide.pptx",
+			"WordFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\Membership Best.dotx",
+			"DestinationPath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\",
+			"Documents": []
+		},
+		"Excel": {
+			"ExcelFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\HelloWorld TEST.xlsx",
+			"WordFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\Membership Best.dotx",
+			"DestinationPath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\",
+			"Worksheets": [
+				{
+					"Name": "DataSheet",
+					"ExcelXferObjects": [
+						{
+							"MultiLine": false,
+							"ExcelNamedRangeName": "Very Interesting Chart",
+							"WordOutput": {
+								"WordBookmarkName": "InterestingChartBookmark",
+								"ObjectTransferType": true
+							}
+						},
+						{
+							"MultiLine": false,
+							"ExcelNamedRangeName": "FlowchartX",
+							"WordOutput": {
+								"WordBookmarkName": "FlowchartX",
+								"ObjectTransferType": true
+							}
+						},
+						{
+							"MultiLine": false,
+							"ExcelNamedRangeName": "FormulaFourier",
+							"WordOutput": {
+								"WordBookmarkName": "FormulaFourier",
+								"ObjectTransferType": true
+							}
+						},
+						{
+							"MultiLine": false,
+							"ExcelNamedRangeName": "WimbledonFederer",
+							"WordOutput": {
+								"WordBookmarkName": "WimbledonFederer",
+								"ObjectTransferType": true
+							}
+						},
+						{
+							"MultiLine": false,
+							"ExcelNamedRangeName": "TextBoxHello",
+							"WordOutput": {
+								"WordBookmarkName": "TextBoxHelloBookmark",
+								"ObjectTransferType": true
+							}
+						}
+					]
+				},
+				{
+					"Name": "Sheet1",
+					"ExcelXferObjects": [
+						{
+							"MultiLine": false,
+							"ExcelNamedRangeName": "RangeMoreinfo",
+							"ExcelNamedRangeNameColumns": [
+								1,
+								2,
+								3,
+								4
+							],
+							"WordOutput": {
+								"WordTableName": "Table More info",
+								"WordTableDataPoints": [
+									{
+										"Row": 1,
+										"Column": 1
+									},
+									{
+										"Row": 1,
+										"Column": 2
+									},
+									{
+										"Row": 1,
+										"Column": 3
+									},
+									{
+										"Row": 1,
+										"Column": 4
+									}
+								]
+							},
+							"CustomOutput": {
+								"AppName": "Office Form App",
+								"SubName": "File that is loaded",
+								"Tabs": [
+									2,
+									2,
+									1,
+									2
+								]
+							}
+						},
+						{
+							"MultiLine": true,
+							"ExcelNamedRangeName": "Range1",
+							"ExcelNamedRangeNameColumns": [
+								1,
+								2,
+								9,
+								10,
+								11
+							],
+							"WordOutput": {
+								"WordTableName": "Membership Table",
+								"WordTableDataPoints": [
+									{
+										"Row": 2,
+										"Column": 2
+									},
+									{
+										"Row": 3,
+										"Column": 2
+									},
+									{
+										"Row": 4,
+										"Column": 2
+									},
+									{
+										"Row": 4,
+										"Column": 4
+									},
+									{
+										"Row": 5,
+										"Column": 2
+									}
+								]
+							}
+						},
+						{
+							"MultiLine": false,
+							"ExcelNamedRangeName": "Range2",
+							"ExcelNamedRangeNameColumns": [
+								1,
+								2,
+								3
+							],
+							"WordOutput": {
+								"WordTableName": "XXXX Table",
+								"WordTableDataPoints": [
+									{
+										"Row": 1,
+										"Column": 2
+									},
+									{
+										"Row": 2,
+										"Column": 1
+									},
+									{
+										"Row": 3,
+										"Column": 4
+									}
+								]
+							}
+						},
+						{
+							"MultiLine": false,
+							"ExcelNamedRangeName": "RangeMoreinfo",
+							"WordOutput": {
+								"WordBookmarkName": "AddressTableBookmark",
+								"ObjectTransferType": true
+							}
+						}
+					]
+				}
+			]
+		}
+	}
+}
