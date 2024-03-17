@@ -16,7 +16,7 @@
 					"Name": "Slide2",
 					"XferObjects": [
 						{
-							"ExcelNamedRangeName": "BarChart4Categories",
+							"SourceItemName": "BarChart4Categories",
 							"WordOutput": {
 								"WordBookmarkName": "InterestingChartBookmark",
 								"ObjectTransferType": true
@@ -28,7 +28,7 @@
 					"Name": "Slide3",
 					"XferObjects": [
 						{
-							"ExcelNamedRangeName": "Slide3",
+							"SourceItemName": "Slide3",
 							"WordOutput": {
 								"WordBookmarkName": "WimbledonFederer",
 								"ObjectTransferType": true
@@ -54,7 +54,7 @@
 					"ExcelXferObjects": [
 						{
 							"MultiLine": false,
-							"ExcelNamedRangeName": "Very Interesting Chart",
+							"SourceItemName": "Very Interesting Chart",
 							"WordOutput": {
 								"WordBookmarkName": "InterestingChartBookmark",
 								"ObjectTransferType": true
@@ -62,7 +62,7 @@
 						},
 						{
 							"MultiLine": false,
-							"ExcelNamedRangeName": "FlowchartX",
+							"SourceItemName": "FlowchartX",
 							"WordOutput": {
 								"WordBookmarkName": "FlowchartX",
 								"ObjectTransferType": true
@@ -70,7 +70,7 @@
 						},
 						{
 							"MultiLine": false,
-							"ExcelNamedRangeName": "FormulaFourier",
+							"SourceItemName": "FormulaFourier",
 							"WordOutput": {
 								"WordBookmarkName": "FormulaFourier",
 								"ObjectTransferType": true
@@ -78,7 +78,7 @@
 						},
 						{
 							"MultiLine": false,
-							"ExcelNamedRangeName": "WimbledonFederer",
+							"SourceItemName": "WimbledonFederer",
 							"WordOutput": {
 								"WordBookmarkName": "WimbledonFederer",
 								"ObjectTransferType": true
@@ -86,7 +86,7 @@
 						},
 						{
 							"MultiLine": false,
-							"ExcelNamedRangeName": "TextBoxHello",
+							"SourceItemName": "TextBoxHello",
 							"WordOutput": {
 								"WordBookmarkName": "TextBoxHelloBookmark",
 								"ObjectTransferType": true
@@ -99,8 +99,8 @@
 					"ExcelXferObjects": [
 						{
 							"MultiLine": false,
-							"ExcelNamedRangeName": "RangeMoreinfo",
-							"ExcelNamedRangeNameColumns": [
+							"SourceItemName": "RangeMoreinfo",
+							"SourceItemNameColumns": [
 								1,
 								2,
 								3,
@@ -140,8 +140,8 @@
 						},
 						{
 							"MultiLine": true,
-							"ExcelNamedRangeName": "Range1",
-							"ExcelNamedRangeNameColumns": [
+							"SourceItemName": "Range1",
+							"SourceItemNameColumns": [
 								1,
 								2,
 								9,
@@ -176,8 +176,8 @@
 						},
 						{
 							"MultiLine": false,
-							"ExcelNamedRangeName": "Range2",
-							"ExcelNamedRangeNameColumns": [
+							"SourceItemName": "Range2",
+							"SourceItemNameColumns": [
 								1,
 								2,
 								3
@@ -202,7 +202,7 @@
 						},
 						{
 							"MultiLine": false,
-							"ExcelNamedRangeName": "RangeMoreinfo",
+							"SourceItemName": "RangeMoreinfo",
 							"WordOutput": {
 								"WordBookmarkName": "AddressTableBookmark",
 								"ObjectTransferType": true
