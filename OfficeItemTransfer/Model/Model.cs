@@ -14,6 +14,11 @@ namespace OfficeItemTransfer.Model
         public event IMessaging.UpdateMessageHandler UpdateMessage;
         public event IMessaging.ProcessingCompleteHandler ProcessingComplete;
         public event IMessaging.ErrorOccurredHandler ErrorOccurred;
+
+        public delegate void AllProcessingCompleteHandler();
+        public event AllProcessingCompleteHandler AllProcessingComplete;
+
+
         public enum Sources { Excel, PowerPoint, Word }
 
         public Settings Settings
@@ -21,6 +26,9 @@ namespace OfficeItemTransfer.Model
             get { return settings; }
         }
 
+        private Microsoft.Office.Interop.PowerPoint.Application powerPointApplication;
+        private Microsoft.Office.Interop.Excel.Application excelApplication;
+        private Microsoft.Office.Interop.Word.Application wordApplication;
 
         internal Task RunAsync()
         {
@@ -30,24 +38,31 @@ namespace OfficeItemTransfer.Model
 
                 foreach( string source in settings.Sources.Sources )
                 {
-                    //ConsoleEx.Log( source );
-                    //System.Threading.Thread.Sleep( 5000 );
                     if( source.Equals( Sources.PowerPoint.ToString() ) )
-                        workers.Add( new PowerPoint.PowerPointWorker() );
+                    {
+                        if( powerPointApplication == null )
+                            powerPointApplication = new Microsoft.Office.Interop.PowerPoint.Application();
+
+                        workers.Add( new PowerPoint.PowerPointWorker( powerPointApplication ) );
+                    }
 
                     else if( source.Equals( Sources.Excel.ToString() ) )
-                        workers.Add( new Excel.ExcelWorker() );
+                    {
+                        if( excelApplication == null )
+                            excelApplication = new Microsoft.Office.Interop.Excel.Application();
+                        workers.Add( new Excel.ExcelWorker( excelApplication ) );
 
+                    }
                     else if( source.Equals( Sources.Word.ToString() ) )
-                        workers.Add( new Word.WordWorker() );
+                    {
+                        if( wordApplication == null )
+                            wordApplication = new Microsoft.Office.Interop.Word.Application();
+                        workers.Add( new Word.WordWorker( wordApplication ) );
+                    }
                 }
-
-                //IWorker wordWorker = null;
 
                 foreach( IWorker worker in workers )
                 {
-                    //wordWorker.Write( worker.Read( settings.Sources.PowerPoint ) );
-
                     worker.UpdateMessage += ( sender, message ) => { UpdateMessage?.Invoke( sender, message ); };
                     worker.ErrorOccurred += ( sender, error ) => { ErrorOccurred?.Invoke( sender, error ); };
                     worker.ProcessingComplete += ( sender, data, list ) => { ProcessingComplete?.Invoke( sender, data, list ); };
@@ -60,7 +75,11 @@ namespace OfficeItemTransfer.Model
                     {
                         if( wordWorker == null )
                         {
-                            wordWorker = new Word.WordWorker();
+                            if( wordApplication == null )
+                                wordApplication = new Microsoft.Office.Interop.Word.Application();
+
+                            wordWorker = new Word.WordWorker( wordApplication );
+
                             wordWorker.UpdateMessage += ( sender, message ) => { UpdateMessage?.Invoke( sender, message ); };
                             wordWorker.ErrorOccurred += ( sender, error ) => { ErrorOccurred?.Invoke( sender, error ); };
                             wordWorker.ProcessingComplete += ( sender, data, list ) => { ProcessingComplete?.Invoke( sender, data, list ); };
@@ -68,6 +87,7 @@ namespace OfficeItemTransfer.Model
 
                         wordWorker.Write( outputPackage.WordOutputInfo );
                         wordWorker.Dispose( false );
+                        //
                     }
 
                     if( outputPackage.CustomOutputList != null )
@@ -81,11 +101,10 @@ namespace OfficeItemTransfer.Model
                     //
                 }
 
+                AllProcessingComplete?.Invoke();
                 //
-
             } );
-
-            //SetupPowerPoint();
+            //
         }
 
         internal Settings SetSettings( string filePath )

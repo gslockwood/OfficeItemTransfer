@@ -1,5 +1,5 @@
-﻿using OfficeItemTransfer.Utilities;
-using Microsoft.Office.Interop.Word;
+﻿using Microsoft.Office.Interop.Word;
+using OfficeItemTransfer.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,12 +17,16 @@ namespace OfficeItemTransfer.Model.Word
         private Microsoft.Office.Interop.Word.Application application;
         private Document mainItem = null;
 
-        object IWorker.Application { get { return application; } }
-
         public WordWorker() : base()
         {
             application = new Microsoft.Office.Interop.Word.Application();
             application.Visible = false;
+        }
+
+        public WordWorker( Microsoft.Office.Interop.Word.Application application ) : base()
+        {
+            this.application = application;
+            this.application.Visible = false;
         }
 
         public OutputPackage Read( object data )
@@ -308,7 +312,6 @@ namespace OfficeItemTransfer.Model.Word
             {
                 mainItem.Close( false );
                 //mainItem.Close( null, null, null );
-                //System.Runtime.InteropServices.Marshal.ReleaseComObject( mainItem );
                 while( Marshal.ReleaseComObject( mainItem ) != 0 ) { }
 
                 mainItem = null;
@@ -320,9 +323,10 @@ namespace OfficeItemTransfer.Model.Word
                 try
                 {
                     application.Application.Quit();// THIS IS WHAT IS CAUSES EXCEL TO CLOSE
-                    //wordApplication.Quit();
-                    //System.Runtime.InteropServices.Marshal.ReleaseComObject( wordApplication );
+                                                   ////////application.Quit(); crashes!
+
                     while( Marshal.ReleaseComObject( application ) != 0 ) { }
+
                     application = null;
                     ConsoleEx.Log( this.GetType().Name + " closed application" );
                 }

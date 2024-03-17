@@ -8,8 +8,7 @@ namespace OfficeItemTransfer.Model
     {
         public class XferObjectBase
         {
-            public string ExcelNamedRangeName { get; set; }
-            public IList<int> ExcelNamedRangeNameColumns { get; set; }
+            public string SourceItemName { get; set; }
 
             [JsonProperty( ItemConverterType = typeof( SettingsConverter ) )]
             public WordItem WordOutput { get; set; }
@@ -20,9 +19,7 @@ namespace OfficeItemTransfer.Model
             {
                 StringBuilder stringBuilder = new StringBuilder();
 
-                //stringBuilder.AppendLine( "MultiLine=" + this.MultiLine );
-                stringBuilder.AppendLine( "ExcelNamedRangeName=" + this.ExcelNamedRangeName );
-                stringBuilder.AppendLine( string.Format( "ExcelNamedRangeNameColumns={0}", ( this.ExcelNamedRangeNameColumns is null ) ? "empty" : string.Join( ",", ExcelNamedRangeNameColumns ) ) );
+                stringBuilder.AppendLine( "SourceItemName=" + this.SourceItemName );
 
                 if( WordOutput != null )
                     stringBuilder.AppendLine( "WordOutput=\n" + this.WordOutput.ToString() );
@@ -40,12 +37,7 @@ namespace OfficeItemTransfer.Model
         {
             public bool MultiLine { get; set; }
             //public string ExcelNamedRangeName { get; set; }
-            //public IList<int> ExcelNamedRangeNameColumns { get; set; }
-
-            //[JsonProperty( ItemConverterType = typeof( WordItemConverter ) )]
-            //public WordItem WordOutput { get; set; }
-
-            //public OutputCustom CustomOutput { get; set; }
+            public IList<int> SourceItemNameColumns { get; set; }
 
             public override string ToString()
             {
@@ -53,12 +45,7 @@ namespace OfficeItemTransfer.Model
 
                 stringBuilder.AppendLine( "MultiLine=" + this.MultiLine );
                 stringBuilder.AppendLine( base.ToString() );
-                //stringBuilder.AppendLine( string.Format( "ExcelNamedRangeNameColumns={0}", ( this.ExcelNamedRangeNameColumns is null ) ? "empty" : string.Join( ",", ExcelNamedRangeNameColumns ) ) );
-
-                //if( WordOutput != null )
-                //    stringBuilder.AppendLine( "WordOutput=\n" + this.WordOutput.ToString() );
-                //if( CustomOutput != null )
-                //    stringBuilder.AppendLine( "CustomOutput=\n" + this.CustomOutput.ToString() );
+                stringBuilder.AppendLine( string.Format( "SourceItemNameColumns={0}", ( this.SourceItemNameColumns is null ) ? "empty" : string.Join( ",", SourceItemNameColumns ) ) );
 
                 return stringBuilder.ToString();
                 //

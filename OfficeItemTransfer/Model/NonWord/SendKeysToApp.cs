@@ -9,10 +9,7 @@ namespace OfficeItemTransfer.Model.NonWord
 {
     public class SendKeysToAppCustom : SendKeysToApp
     {
-        //public SendKeysToAppCustom( object application, string appName, string subName = null ) : base( excelApplication, appName, subName )
-        public SendKeysToAppCustom( string appName, string subName = null ) : base( appName, subName )
-        {
-        }
+        public SendKeysToAppCustom( string appName, string subName = null ) : base( appName, subName ) { }
 
         protected override void FindProcess()
         {
@@ -23,39 +20,20 @@ namespace OfficeItemTransfer.Model.NonWord
 
     public class SendKeysToApp
     {
-
         //https://wiki.winehq.org/List_Of_Windows_Messages
 
         readonly string AppName;// { get; }
         readonly string SubName;//; { get; }
 
-        ////readonly Microsoft.Office.Interop.Excel.Application application;
-        //private Microsoft.Office.Interop.Excel.Application excelApplication = null;
-        //private Microsoft.Office.Interop.PowerPoint.Application powerPointApplication = null;
-
         IntPtr handle = IntPtr.Zero;
         Process process = null;
 
-        //public SendKeysToApp( string appName, Microsoft.Office.Interop.Excel.Application excelApplication )
-        //{
-        //    this.AppName = appName;
-        //    this.application = excelApplication;
-        //    Process process = null;
-        //}
 
-        //public SendKeysToApp( object application, string appName, string subName = null )
         public SendKeysToApp( string appName, string subName = null )
         {
             this.AppName = appName;
             this.SubName = subName;
-            //this.application = excelApplication;
             handle = IntPtr.Zero;
-            /*
-            if( application is Microsoft.Office.Interop.Excel.Application )
-                this.excelApplication = (Microsoft.Office.Interop.Excel.Application)application;
-            else if( application is Microsoft.Office.Interop.PowerPoint.Application )
-                this.powerPointApplication = (Microsoft.Office.Interop.PowerPoint.Application)application;
-            */
 
             FindProcess();
             //
@@ -181,8 +159,25 @@ namespace OfficeItemTransfer.Model.NonWord
 
         }
 
+        public void PostMessageA( string message )
+        {
+            if( handle == IntPtr.Zero )
+                return;
+            const int WM_a = 0x41;
+            //bool result = NativeMethodsHome.PostMessage( handle, (uint)WindowsMessage.WM_KEYDOWN, WM_a, 0 );
+            //WM_CHAR, (IntPtr)'A', IntPtr.Zero);
+            bool result;
+            //result = NativeMethodsHome.PostMessageA( handle, (uint)WindowsMessage.WM_CHAR, (int)'A', 0 );
+            //PostMessage( IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam );
+
+            IntPtr result0 = NativeMethodsHome.PostMessage( handle, (uint)WindowsMessage.WM_CHAR, (IntPtr)'A', IntPtr.Zero );
+            ConsoleEx.Log( result0 );
+        }
+
         internal void SendKeys( string message )
         {
+            //PostMessageA( message );            return;
+
             if( handle == IntPtr.Zero )
                 return;
 
@@ -190,20 +185,7 @@ namespace OfficeItemTransfer.Model.NonWord
                 NativeMethodsHome.SetForegroundWindow( handle );
 
             System.Windows.Forms.SendKeys.SendWait( message );
-            //application.SendKeys( message, true );
         }
-
-        //internal void SendKeysAndWait( string message )
-        //{
-        //    if( handle == IntPtr.Zero )
-        //        return;
-
-        //    if( NativeMethods.GetForegroundWindow() != handle )
-        //        NativeMethods.SetForegroundWindow( handle );
-
-        //    System.Windows.Forms.SendKeys.SendWait( message );
-        //    //application.SendKeys( message, true );
-        //}
 
     }
 

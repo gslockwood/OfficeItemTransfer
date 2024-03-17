@@ -29,6 +29,7 @@ namespace OfficeItemTransfer.Forms
             model.UpdateMessage += Model_UpdateMessage;
             model.ErrorOccurred += Model_ErrorOccurred;
             model.ProcessingComplete += Model_ProcessingComplete;
+            model.AllProcessingComplete += Model_AllProcessingComplete;
             //again:
             //    FileNameForm fileNameForm = new FileNameForm( new string[] { "System", "Reflection", "Assembly", "GetExecutingAssembly" } );
             //    fileNameForm.ShowDialog();
@@ -50,22 +51,20 @@ namespace OfficeItemTransfer.Forms
                 this.autoLoad = true;
             }
 
-            /*// for auto loading a path  depracted idea
-            if( ( args != null ) && ( args.Length > 0 ) )
-                folderPath = args[0];
+        }
+
+        private void Model_AllProcessingComplete()
+        {
+            if( this.InvokeRequired )
+            {
+                this.Invoke( new MethodInvoker( () => { Model_AllProcessingComplete(); } ) );
+                return;
+            }
             else
             {
-                //folderPath = System.Environment.GetEnvironmentVariable( "Green Flash Software" );
-                //if( string.IsNullOrEmpty( folderPath ) )
-                folderPath = @"C:\Users\george s. lockwood\OneDrive\Documents\Excel2Word\";// config.json";
-
-            }*/
-
-            //CreateSettingsFile( path + @"config.json");
-            //settings = FileUtils.ReadFileEx<Settings>( path  + @"config.json");
-
-            //SetupExcel();
-
+                this.buttonRun.Enabled = true;
+                UpdateListView( listViewDestinations, new Model.DestinationMessage( Model.Message.Type.Complete, "Done" ) );
+            }
         }
 
         private void Model_ProcessingComplete( object sender, object data, object list )
@@ -123,268 +122,6 @@ namespace OfficeItemTransfer.Forms
 
         }
 
-#if asdf
-
-        private void SetupPowerPoint()
-        {
-            if( powerPointWorker != null )
-            {
-                powerPointWorker.Dispose( true );
-                powerPointWorker = null;
-            }
-
-            powerPointWorker = new Model.PowerPoint.PowerPointWorker();
-
-            powerPointWorker.UpdateMessage += ( message ) =>
-            {
-                UpdateListView( listViewSources, message );
-            };
-
-            powerPointWorker.ErrorOccurred += ( ex ) =>
-            {
-                ConsoleEx.Log( this.GetType().Name + ex.Message );
-                MessageBox.Show( ex.Message );
-
-                if( this.InvokeRequired )
-                    this.Invoke( new MethodInvoker( () => { this.Close(); } ) );
-                else
-                    this.Close();
-
-            };
-
-            powerPointWorker.ProcessingComplete += ( wordData, customData ) =>
-            {
-                UpdateListView( listViewSources, new Model.Message( "PowerPointWorker Complete" ) );
-
-                WriteToWord( wordData, customData );
-                //powerPointWorker.Dispose( false );
-            };
-
-            powerPointWorker.Read( settings );
-            //powerPointWorker.Read( @"C:\Users\george s. lockwood\OneDrive\Documents\Excel2Word\Intoduction Slide.pptx" );
-
-            //powerPointWorker.Read( @"C:\Users\george s. lockwood\OneDrive\Documents\Excel2Word\Intoduction Slide.pptx" );
-            //powerPointWorker.Dispose( true );
-            //int ddd = 9;
-        }
-
-        private void SetupExcel()
-        {
-            if( excelWorker != null )
-            {
-                excelWorker.Dispose( true );
-                excelWorker = null;
-            }
-
-            excelWorker = new Model.Excel.ExcelWorker();
-            excelWorker.UpdateMessage += ( message ) =>
-            {
-                UpdateListView( listViewSources, message );
-            };
-
-            excelWorker.ErrorOccurred += ( ex ) =>
-            {
-                ConsoleEx.Log( this.GetType().Name + ex.Message );
-                MessageBox.Show( ex.Message );
-
-                if( this.InvokeRequired )
-                    this.Invoke( new MethodInvoker( () => { this.Close(); } ) );
-                else
-                    this.Close();
-
-            };
-
-            excelWorker.ProcessingComplete += ( wordData, customData ) =>
-            {
-                UpdateListView( listViewSources, new Model.Message( "ExcelWorker Complete" ) );
-
-                WriteToWord( wordData, customData );
-
-                ////wordData = null;// testing
-
-                //if( wordData != null )
-                //{
-                //    if( wordWorker == null )
-                //    {
-                //        wordWorker = new WordWorker();
-                //        wordWorker.UpdateMessage += ( message ) =>
-                //        {
-                //            UpdateListView( listViewDestinaations, message );
-                //        };
-
-                //        wordWorker.ErrorOccurred += ( ex ) =>
-                //        {
-                //            ConsoleEx.Log( this.GetType().Name + ex.Message );
-                //            MessageBox.Show( ex.Message );
-                //        };
-
-                //        wordWorker.ProcessingComplete += ( data, list ) =>
-                //        {
-                //            UpdateListView( listViewDestinaations, new Model.Message( "WordWorker Complete" ) );
-                //        };
-
-                //    }
-
-                //    //
-                //    // *** start word now *** \\
-                //    //
-                //    try
-                //    {
-                //        if( ( excelWorker != null ) && ( wordData != null ) && ( wordData is WordOutputInfo ) )
-                //            wordWorker.Write( (WordOutputInfo)wordData );
-                //    }
-                //    catch( Exception ex )
-                //    {
-                //        MessageBox.Show( ex.Message );
-                //        this.Close();
-                //        return;
-                //    }
-
-                //}
-
-                ////customData = null;// testing
-
-                //if( customData != null )
-                //{
-                //    //NonWordWorker nonWordWorker = null;
-                //    try
-                //    {
-                //        IList<Settings.OutputCustom> customSingleCustomOutputList = customData as IList<Settings.OutputCustom>;
-                //        if( customSingleCustomOutputList == null )
-                //            return;
-
-                //        nonWordWorker = new NonWordWorker( (Microsoft.Office.Interop.Excel.Application)excelWorker.Application );
-                //        nonWordWorker.UpdateMessage += ( message ) =>
-                //        {
-                //            UpdateListView( listViewDestinaations, message );
-                //        };
-
-                //        nonWordWorker.ErrorOccurred += ( ex ) =>
-                //        {
-                //            ConsoleEx.Log( this.GetType().Name + ex.Message );
-                //            MessageBox.Show( ex.Message );
-                //        };
-
-                //        nonWordWorker.ProcessingComplete += ( data, list ) =>
-                //        {
-                //            UpdateListView( listViewDestinaations, new Model.Message( "NonWordWorker Complete" ) );
-                //            if( nonWordWorker != null )
-                //            {
-                //                nonWordWorker.Dispose( true );
-                //                nonWordWorker = null;
-                //            }
-                //        };
-
-                //        nonWordWorker.Write( customSingleCustomOutputList );
-                //        //
-                //    }
-                //    catch( Exception ex )
-                //    {
-                //        //throw ex;
-                //    }
-                //    finally
-                //    {
-                //    }
-
-                //}
-                ////
-            };
-        }
-
-
-        private void WriteToWord( object wordData, object customData )
-        {
-            //wordData = null;// testing
-
-            if( wordData != null )
-            {
-                if( wordWorker == null )
-                {
-                    wordWorker = new Model.Word.WordWorker();
-                    wordWorker.UpdateMessage += ( message ) =>
-                    {
-                        UpdateListView( listViewDestinaations, message );
-                    };
-
-                    wordWorker.ErrorOccurred += ( ex ) =>
-                    {
-                        ConsoleEx.Log( this.GetType().Name + ex.Message );
-                        MessageBox.Show( ex.Message );
-                    };
-
-                    wordWorker.ProcessingComplete += ( data, list ) =>
-                    {
-                        UpdateListView( listViewDestinaations, new Model.Message( "WordWorker Complete" ) );
-                    };
-
-                }
-
-                //
-                // *** start word now *** \\
-                //
-                try
-                {
-                    if( ( wordWorker != null ) && ( wordData != null ) && ( wordData is WordOutputInfo ) )
-                        wordWorker.Write( (WordOutputInfo)wordData );
-                }
-                catch( Exception ex )
-                {
-                    MessageBox.Show( ex.Message );
-                    this.Close();
-                    return;
-                }
-
-            }
-
-            //customData = null;// testing
-
-            if( customData != null )
-            {
-                //NonWordWorker nonWordWorker = null;
-                try
-                {
-                    IList<Settings.OutputCustom> customSingleCustomOutputList = customData as IList<Settings.OutputCustom>;
-                    if( customSingleCustomOutputList == null )
-                        return;
-
-                    //nonWordWorker = new NonWordWorker( (Microsoft.Office.Interop.Excel.Application)excelWorker.Application );
-                    nonWordWorker = new Model.NonWord.NonWordWorker();
-                    nonWordWorker.UpdateMessage += ( message ) =>
-                    {
-                        UpdateListView( listViewDestinaations, message );
-                    };
-
-                    nonWordWorker.ErrorOccurred += ( ex ) =>
-                    {
-                        ConsoleEx.Log( this.GetType().Name + ex.Message );
-                        MessageBox.Show( ex.Message );
-                    };
-
-                    nonWordWorker.ProcessingComplete += ( data, list ) =>
-                    {
-                        UpdateListView( listViewDestinaations, new Model.Message( "NonWordWorker Complete" ) );
-                        if( nonWordWorker != null )
-                        {
-                            nonWordWorker.Dispose( true );
-                            nonWordWorker = null;
-                        }
-                    };
-
-                    nonWordWorker.Write( customSingleCustomOutputList );
-                    //
-                }
-                catch( Exception ex )
-                {
-                    //throw ex;
-                }
-                finally
-                {
-                }
-
-            }
-            //
-        }
-#endif
         private void MainForm_Shown( object sender, EventArgs e )
         {
             if( testing ) { buttonFolder_Click( this, null ); return; }
@@ -392,6 +129,7 @@ namespace OfficeItemTransfer.Forms
             if( autoLoad )
                 buttonFolder_Click( this, null );
         }
+
 
         private void buttonFolder_Click( object sender, System.EventArgs e )
         {
@@ -402,23 +140,21 @@ namespace OfficeItemTransfer.Forms
                     settings = model.SetSettings( @"C:\Users\george s. lockwood\OneDrive\Documents\Excel2Word\" + "config.Excel2Word" );
                     settings = model.Settings;
 
-                    ////settings = FileUtils.ReadFileEx<Settings>( @"C:\Users\george s. lockwood\OneDrive\Documents\Excel2Word\" + "config.Excel2Word" );
-
-                    //string data = System.IO.File.ReadAllText( @"C:\Users\george s. lockwood\OneDrive\Documents\Excel2Word\" + "config.Excel2Word" );
-                    //settings = JsonConvert.DeserializeObject<Model.Settings>( data, new Model.Settings.SettingsConverter() );//
-
                     Utilities.ConsoleEx.Log( settings );
-
-                    //throw new Exception();
 
                     try
                     {
                         settings.Validate();
+
+                        SetupTreeView( settings );
+
                     }
                     catch( Exception ex )
                     {
                         Utilities.ConsoleEx.Log( ex.Message );
                         Utilities.ConsoleEx.Log( ex.StackTrace.ToString() );
+
+                        return;
                     }
 
 
@@ -445,18 +181,24 @@ namespace OfficeItemTransfer.Forms
             {
                 try
                 {
-                    ////settings = FileUtils.ReadFileEx<Settings>( folderPath + configfileName );
-
-                    ////string data = System.IO.File.ReadAllText( @"C:\Users\george s. lockwood\OneDrive\Documents\Excel2Word\" + "config.Excel2Word" );
-                    //string data = System.IO.File.ReadAllText( folderPath + configfileName );// + "config.Excel2Word"
-                    //settings = JsonConvert.DeserializeObject<Model.Settings>( data, new Model.Settings.SettingsConverter() );
-
-                    settings = model.SetSettings( @"C:\Users\george s. lockwood\OneDrive\Documents\Excel2Word\" + "config.Excel2Word" );
+                    settings = model.SetSettings( configfileName );
                     settings = model.Settings;
 
-                    Utilities.ConsoleEx.Log( settings );
+                    //Utilities.ConsoleEx.Log( settings );
 
-                    settings.Validate();
+                    try
+                    {
+                        settings.Validate();
+                        SetupTreeView( settings );
+
+                    }
+                    catch( Exception ex )
+                    {
+                        Utilities.ConsoleEx.Log( ex.Message );
+                        Utilities.ConsoleEx.Log( ex.StackTrace.ToString() );
+
+                        return;
+                    }
 
                     if( ( settings.FileNames == null ) || ( string.IsNullOrEmpty( settings.FileNames.Sheet ) ) || ( string.IsNullOrEmpty( settings.FileNames.ExcelNamedRangeName ) ) )
                         MessageBox.Show( "FileNames is null.  You will have to manually enter output file names." );
@@ -467,7 +209,7 @@ namespace OfficeItemTransfer.Forms
                 }
                 catch( Exception ex )
                 {
-                    MessageBox.Show( ex.Message );
+                    MessageBox.Show( ex.StackTrace.ToString() );
                     this.Close();
                 }
 
@@ -483,16 +225,26 @@ namespace OfficeItemTransfer.Forms
 
                     try
                     {
-                        ////settings = FileUtils.ReadFileEx<Settings>( folderPath + configfileName );//@"\config.json"
-
-                        //string data = System.IO.File.ReadAllText( @"C:\Users\george s. lockwood\OneDrive\Documents\Excel2Word\" + "config.Excel2Word" );
-                        //settings = JsonConvert.DeserializeObject<Model.Settings>( data, new Model.Settings.SettingsConverter() );
-
-                        settings = model.SetSettings( folderPath + configfileName );
+                        settings = model.SetSettings( folderPath + @"\" + configfileName );
                         settings = model.Settings;
 
-
                         Utilities.ConsoleEx.Log( settings );
+
+                        try
+                        {
+                            settings.Validate();
+                            SetupTreeView( settings );
+
+                        }
+                        catch( Exception ex )
+                        {
+                            Utilities.ConsoleEx.Log( ex.Message );
+                            Utilities.ConsoleEx.Log( ex.StackTrace.ToString() );
+
+                            return;
+                        }
+
+
                         this.buttonRun.Enabled = true;
                         labelMessage.Text = "Configuration load. Ready to run";
 
@@ -517,6 +269,63 @@ namespace OfficeItemTransfer.Forms
 
         }
 
+        private void SetupTreeView( Settings settings )
+        {
+            treeViewConfig.Nodes.Clear();
+
+            if( settings.Sources.Excel != null )
+            {
+                TreeNode treeNode = new TreeNode( "Excel" );
+                treeViewConfig.Nodes.Add( treeNode );
+                foreach( Model.Settings.SourcesObject.ExcelSourceData.Worksheet item in settings.Sources.Excel.Worksheets )
+                {
+                    TreeNode subTreeNode = new TreeNode( item.Name );
+                    treeNode.Nodes.Add( subTreeNode );
+                    foreach( Model.Settings.ExcelXferObject obj in item.ExcelXferObjects )
+                    {
+                        TreeNode subSubTreeNode = new TreeNode( obj.SourceItemName );
+                        subTreeNode.Nodes.Add( subSubTreeNode );
+                    }
+                }
+            }
+
+            if( settings.Sources.PowerPoint != null )
+            {
+                TreeNode treeNode = new TreeNode( "PowerPoint" );
+                treeViewConfig.Nodes.Add( treeNode );
+                foreach( Model.Settings.SourcesObject.PowerPointSourceData.Slide item in settings.Sources.PowerPoint.Slides )
+                {
+                    TreeNode subTreeNode = new TreeNode( item.Name );
+                    treeNode.Nodes.Add( subTreeNode );
+                    foreach( Model.Settings.XferObject obj in item.XferObjects )
+                    {
+                        TreeNode subSubTreeNode = new TreeNode( obj.SourceItemName );
+                        subTreeNode.Nodes.Add( subSubTreeNode );
+                    }
+                }
+            }
+
+            if( settings.Sources.Word != null )
+            {
+                TreeNode treeNode = new TreeNode( "Word" );
+                treeViewConfig.Nodes.Add( treeNode );
+                foreach( Model.Settings.SourcesObject.WordSourceData.Document item in settings.Sources.Word.Documents )
+                {
+                    TreeNode subTreeNode = new TreeNode( item.Name );
+                    treeNode.Nodes.Add( subTreeNode );
+                    foreach( Model.Settings.XferObject obj in item.XferObjects )
+                    {
+                        TreeNode subSubTreeNode = new TreeNode( obj.SourceItemName );
+                        subTreeNode.Nodes.Add( subSubTreeNode );
+                    }
+                }
+            }
+
+
+            treeViewConfig.Refresh();
+            treeViewConfig.ExpandAll();
+        }
+
         private void buttonClose_Click( object sender, System.EventArgs e )
         {
             this.Close();
@@ -528,41 +337,14 @@ namespace OfficeItemTransfer.Forms
             {
                 this.listViewSources.Items.Clear();
                 this.listViewDestinations.Items.Clear();
+                this.buttonRun.Enabled = false;
 
                 await model.RunAsync();
 
-                /*
-                SetupPowerPoint();
-
-
-                //SetupExcel();
-
-                //
-                // *** start it off *** \\
-                //
-                try
-                {
-                    if( excelWorker != null && settings.Sources != null & settings.Sources.Excel != null )
-                        excelWorker.Read( settings );
-                }
-                catch( Exception ex )
-                {
-                    MessageBox.Show( ex.Message );
-                    this.Close();
-                    return;
-                }
-                finally
-                {
-                }
-                */
             }
             catch( Exception ex )
             {
                 MessageBox.Show( ex.Message );
-                //MessageBox.Show( ex.ToString() );
-            }
-            finally
-            {
             }
 
         }

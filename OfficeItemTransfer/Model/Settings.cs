@@ -5,10 +5,6 @@ namespace OfficeItemTransfer.Model
 {
     public partial class Settings
     {
-        //public string ExcelFullFileNamePath { get; set; }
-        //public string WordFullFileNamePath { get; set; }
-        //public string DestinationPath { get; set; }
-
         public FileNamesBase FileNames { get; set; }
 
         public SourcesObject Sources { get; set; }
@@ -19,7 +15,6 @@ namespace OfficeItemTransfer.Model
 
         public bool Validate()
         {
-
             //if( ( this.FileNames == null ) || ( string.IsNullOrEmpty( this.FileNames.Sheet ) ) || ( string.IsNullOrEmpty( this.FileNames.ExcelNamedRangeName ) ) )
             //    throw new System.Exception( "FileNames is null or empty" );
 
@@ -151,35 +146,37 @@ namespace OfficeItemTransfer.Model
                     return stringBuilder.ToString();
                 }
 
-            }
 
-            public class Document : BasicEntity
-            {
-                //public string Name { get; set; }
 
-                public IList<XferObject> XferObjects { get; set; }
-
-                public override bool Validate()
+                public class Document : BasicEntity
                 {
-                    base.Validate();
+                    //public string Name { get; set; }
 
-                    if( this.XferObjects == null || XferObjects.Count == 0 )
-                        throw new System.Exception( "no or empty XferObjects" );
+                    public IList<XferObject> XferObjects { get; set; }
 
-                    return true;
-                }
+                    public override bool Validate()
+                    {
+                        base.Validate();
 
-                public override string ToString()
-                {
-                    StringBuilder stringBuilder = new StringBuilder();
-                    //stringBuilder.AppendLine( "Name=" + this.Name );
-                    base.ToString();
+                        if( this.XferObjects == null || XferObjects.Count == 0 )
+                            throw new System.Exception( "no or empty XferObjects" );
 
-                    if( this.XferObjects != null )
-                        foreach( Settings.XferObject xferObjects in this.XferObjects )
-                            stringBuilder.AppendLine( xferObjects.ToString() );
+                        return true;
+                    }
 
-                    return stringBuilder.ToString();
+                    public override string ToString()
+                    {
+                        StringBuilder stringBuilder = new StringBuilder();
+                        //stringBuilder.AppendLine( "Name=" + this.Name );
+                        base.ToString();
+
+                        if( this.XferObjects != null )
+                            foreach( Settings.XferObject xferObjects in this.XferObjects )
+                                stringBuilder.AppendLine( xferObjects.ToString() );
+
+                        return stringBuilder.ToString();
+                    }
+
                 }
 
             }
@@ -230,7 +227,6 @@ namespace OfficeItemTransfer.Model
                     public override string ToString()
                     {
                         StringBuilder stringBuilder = new StringBuilder();
-                        //stringBuilder.AppendLine( "Name=" + this.Name );
                         base.ToString();
 
                         if( this.XferObjects != null )
@@ -274,8 +270,6 @@ namespace OfficeItemTransfer.Model
 
                 public class Worksheet : BasicEntity
                 {
-                    //public string Name { get; set; }
-
                     public IList<ExcelXferObject> ExcelXferObjects { get; set; }
 
                     public override bool Validate()
@@ -291,7 +285,7 @@ namespace OfficeItemTransfer.Model
                     public override string ToString()
                     {
                         StringBuilder stringBuilder = new StringBuilder();
-                        //stringBuilder.AppendLine( "Name=" + this.Name );
+
                         base.ToString();
 
                         if( this.ExcelXferObjects != null )

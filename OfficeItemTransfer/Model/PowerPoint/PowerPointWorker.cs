@@ -1,5 +1,5 @@
-﻿using OfficeItemTransfer.Utilities;
-using Microsoft.Office.Interop.PowerPoint;
+﻿using Microsoft.Office.Interop.PowerPoint;
+using OfficeItemTransfer.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -17,13 +17,20 @@ namespace OfficeItemTransfer.Model.PowerPoint
         private readonly float applicationLeft;
         Presentation mainItem = null;
 
-        object IWorker.Application { get { return application; } }
-
-
         public PowerPointWorker() : base()
         {
             application = new Microsoft.Office.Interop.PowerPoint.Application();
-            //application.Visible = Microsoft.Office.Core.MsoTriState.msoFalse;
+
+            applicationTop = this.application.Top;
+            applicationLeft = this.application.Left;
+
+            // this will more or less hide the window (which must be open to do the transfer to Word
+            this.application.Top = -5000;
+
+        }
+        public PowerPointWorker( Microsoft.Office.Interop.PowerPoint.Application application ) : base()
+        {
+            this.application = application;
 
             applicationTop = this.application.Top;
             applicationLeft = this.application.Left;
@@ -49,15 +56,10 @@ namespace OfficeItemTransfer.Model.PowerPoint
             if( settings == null )
                 throw new Exception( "Settings is null" );
 
-            //PowerPointSourceData powerPointSourceData = data as PowerPointSourceData;
-            //if( powerPointSourceData == null )
-            //    throw new Exception( "PowerPointSourceData is null" );
-
             Settings.SourcesObject.PowerPointSourceData powerPointSourceData = settings.Sources.PowerPoint;
 
 
             string fileName = powerPointSourceData.ExcelFullFileNamePath;
-            //string fileName = @"C:\Users\george s. lockwood\OneDrive\Documents\Excel2Word\Intoduction Slide.pptx";
 
             mainItem = application.Presentations.Open(
                 fileName,
@@ -90,7 +92,7 @@ namespace OfficeItemTransfer.Model.PowerPoint
                     {
                         Settings.WordItem wordItem = xferObject.WordOutput;
 
-                        if( slide.Name.Equals( xferObject.ExcelNamedRangeName ) )
+                        if( slide.Name.Equals( xferObject.SourceItemName ) )
                         {
                             //( (Settings.WordOutputObjectItem)wordItem ).MsoShapeType = 
                             ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = slide;
@@ -106,7 +108,7 @@ namespace OfficeItemTransfer.Model.PowerPoint
                         {
                             ConsoleEx.Log( sl.Name + " - " + wordItem.Name + " - " + shape.Name );
 
-                            if( !shape.Name.Equals( xferObject.ExcelNamedRangeName ) ) continue;
+                            if( !shape.Name.Equals( xferObject.SourceItemName ) ) continue;
 
                             ( (Settings.WordOutputObjectItem)wordItem ).MsoShapeType = shape.Type;
                             ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = shape;
@@ -118,11 +120,7 @@ namespace OfficeItemTransfer.Model.PowerPoint
                             break;
 
                         }
-                        //if( !name.Name.Equals( excelXferObject.ExcelNamedRangeName ) ) continue;
-
-                        //if( sl.Name.Equals( slide.Name ) )
-                        //{
-                        //}
+                        //
                     }
                 }
             }
@@ -141,8 +139,6 @@ namespace OfficeItemTransfer.Model.PowerPoint
             wordOutputInfo.multiGroupingWordItems = null;
             wordOutputInfo.wordItems = wordItems;
 
-            //throw new Exception();// testing
-
             ProcessingComplete?.Invoke( new SourceMessage( Message.Type.Complete, this.GetType().Name + " Complete" ), wordOutputInfo, null );
 
             return new OutputPackage( wordOutputInfo, null );
@@ -157,9 +153,7 @@ namespace OfficeItemTransfer.Model.PowerPoint
                 //mainItem.Close( null, null, null );
 
                 while( Marshal.ReleaseComObject( mainItem ) != 0 ) { }
-                //while( Marshal.ReleaseComObject( powerPointApplication.Presentations ) != 0 ) { }
-
-                Marshal.ReleaseComObject( application.Presentations );
+                while( Marshal.ReleaseComObject( application.Presentations ) != 0 ) { }
 
                 mainItem = null;
                 ConsoleEx.Log( this.GetType().Name + " closed mainItem" );
@@ -170,9 +164,11 @@ namespace OfficeItemTransfer.Model.PowerPoint
                 application.Top = this.applicationTop;
                 application.Left = this.applicationLeft;
 
-                //powerPointApplication.Application.Quit();// THIS IS WHAT IS CAUSES EXCEL TO CLOSE
+                //application.Application.Quit();// THIS IS WHAT IS CAUSES EXCEL TO CLOSE
                 application.Quit();
-                Marshal.ReleaseComObject( application );
+
+                while( Marshal.ReleaseComObject( application ) != 0 ) { }
+
                 application = null;
                 ConsoleEx.Log( this.GetType().Name + " closed application" );
             }

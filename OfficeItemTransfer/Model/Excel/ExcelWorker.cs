@@ -1,6 +1,6 @@
-﻿using OfficeItemTransfer.Model;
+﻿using Microsoft.Office.Interop.Excel;
+using OfficeItemTransfer.Model;
 using OfficeItemTransfer.Utilities;
-using Microsoft.Office.Interop.Excel;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -16,13 +16,17 @@ namespace OfficeItemTransfer.Excel
         private Microsoft.Office.Interop.Excel.Application application;
         Workbook mainItem = null;
 
-        object IWorker.Application { get { return application; } }
-
 
         public ExcelWorker() : base()
         {
             application = new Microsoft.Office.Interop.Excel.Application();
             application.Visible = false;
+        }
+
+        public ExcelWorker( Microsoft.Office.Interop.Excel.Application application ) : base()
+        {
+            this.application = application;
+            this.application.Visible = false;
         }
 
         public void Dispose( bool all )
@@ -43,7 +47,9 @@ namespace OfficeItemTransfer.Excel
             {
                 application.Application.Quit();// THIS IS WHAT IS CAUSES EXCEL TO CLOSE
                 application.Quit();
-                Marshal.ReleaseComObject( application );
+
+                while( Marshal.ReleaseComObject( application ) != 0 ) { }
+
                 application = null;
                 ConsoleEx.Log( this.GetType().Name + " closed application" );
             }
@@ -139,7 +145,17 @@ namespace OfficeItemTransfer.Excel
 
             foreach( Settings.SourcesObject.ExcelSourceData.Worksheet ws in sheets )
             {
-                Worksheet worksheet = (Worksheet)mainItem.Worksheets[ws.Name];
+                Worksheet worksheet = null;
+
+                try
+                {
+                    worksheet = (Worksheet)mainItem.Worksheets[ws.Name];
+                }
+                catch( Exception ex )
+                {
+                    continue;
+                }
+
                 if( worksheet != null )
                 {
                     foreach( Settings.ExcelXferObject excelXferObject in ws.ExcelXferObjects )
@@ -153,17 +169,17 @@ namespace OfficeItemTransfer.Excel
                         {
                             foreach( Name name in mainItem.Names )
                             {
-                                if( !name.Name.Equals( excelXferObject.ExcelNamedRangeName ) ) continue;
+                                if( !name.Name.Equals( excelXferObject.SourceItemName ) ) continue;
 
                                 Range range = name.RefersToRange;
 
                                 for( int rowIndex = 1; rowIndex <= range.Rows.Count; rowIndex++ )
                                 {
                                     System.Collections.Generic.IList<string> dataList = new System.Collections.Generic.List<string>();
-                                    title = Convert.ToString( ( (Range)range.Cells[rowIndex, excelXferObject.ExcelNamedRangeNameColumns[0]] ).Value2 );
+                                    title = Convert.ToString( ( (Range)range.Cells[rowIndex, excelXferObject.SourceItemNameColumns[0]] ).Value2 );
 
-                                    for( int columnsIndex = 0; columnsIndex < excelXferObject.ExcelNamedRangeNameColumns.Count; columnsIndex++ )
-                                        dataList.Add( Convert.ToString( ( (Range)range.Cells[rowIndex, excelXferObject.ExcelNamedRangeNameColumns[columnsIndex]] ).Value2 ) );
+                                    for( int columnsIndex = 0; columnsIndex < excelXferObject.SourceItemNameColumns.Count; columnsIndex++ )
+                                        dataList.Add( Convert.ToString( ( (Range)range.Cells[rowIndex, excelXferObject.SourceItemNameColumns[columnsIndex]] ).Value2 ) );
 
                                     if( wordItem != null )
                                     {
@@ -190,7 +206,7 @@ namespace OfficeItemTransfer.Excel
                         {
                             foreach( Name name in mainItem.Names )
                             {
-                                if( !name.Name.Equals( excelXferObject.ExcelNamedRangeName ) ) continue;
+                                if( !name.Name.Equals( excelXferObject.SourceItemName ) ) continue;
 
                                 Range range = name.RefersToRange;
 
@@ -210,13 +226,13 @@ namespace OfficeItemTransfer.Excel
 
                                 else
                                 {
-                                    //if( ( wordItem != null ) && ( wordItem is Settings.WordOutputRangeDataItem ) )
+                                    if( ( wordItem != null ) && ( wordItem is Settings.WordOutputRangeDataItem ) )
                                     {
                                         System.Collections.Generic.IList<string> dataList = new System.Collections.Generic.List<string>();
-                                        title = Convert.ToString( ( (Range)range.Cells[1, excelXferObject.ExcelNamedRangeNameColumns[0]] ).Value2 );
+                                        title = Convert.ToString( ( (Range)range.Cells[1, excelXferObject.SourceItemNameColumns[0]] ).Value2 );
 
-                                        for( int columnsIndex = 0; columnsIndex < excelXferObject.ExcelNamedRangeNameColumns.Count; columnsIndex++ )
-                                            dataList.Add( Convert.ToString( ( (Range)range.Cells[1, excelXferObject.ExcelNamedRangeNameColumns[columnsIndex]] ).Value2 ) );
+                                        for( int columnsIndex = 0; columnsIndex < excelXferObject.SourceItemNameColumns.Count; columnsIndex++ )
+                                            dataList.Add( Convert.ToString( ( (Range)range.Cells[1, excelXferObject.SourceItemNameColumns[columnsIndex]] ).Value2 ) );
 
                                         if( customOutput != null )
                                         {
@@ -277,7 +293,7 @@ namespace OfficeItemTransfer.Excel
                                         {
                                             ( (Settings.WordOutputObjectItem)wordItem ).MsoShapeType = shape.Type;
 
-                                            if( shape.Name.Equals( excelXferObject.ExcelNamedRangeName ) )
+                                            if( shape.Name.Equals( excelXferObject.SourceItemName ) )
                                             {
                                                 ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = shape;
                                                 wordItems.Add( wordItem );
@@ -298,7 +314,7 @@ namespace OfficeItemTransfer.Excel
                                                 if( chart != null )
                                                 {
                                                     ConsoleEx.Log( "chart:" + chart.Name );
-                                                    if( chart.Name.Equals( worksheet.Name + " " + excelXferObject.ExcelNamedRangeName ) )
+                                                    if( chart.Name.Equals( worksheet.Name + " " + excelXferObject.SourceItemName ) )
                                                     {
                                                         title = chart.Name + ": Chart xfer";
 
@@ -320,7 +336,7 @@ namespace OfficeItemTransfer.Excel
 
                                                 //ConsoleEx.Log( "picture:" + picture.Name );
                                                 //if( picture.Name.Equals( worksheet.Name + " " + excelXferObject.ExcelNamedRangeName ) )
-                                                if( picture.Name.Equals( excelXferObject.ExcelNamedRangeName ) )
+                                                if( picture.Name.Equals( excelXferObject.SourceItemName ) )
                                                 {
                                                     title = shape.Name + ": Picture xfer";
 
@@ -336,7 +352,7 @@ namespace OfficeItemTransfer.Excel
 
                                             else if( Microsoft.Office.Core.MsoShapeType.msoGroup == shape.Type )// flowchartgroup
                                             {
-                                                if( shape.Name.Equals( excelXferObject.ExcelNamedRangeName ) )
+                                                if( shape.Name.Equals( excelXferObject.SourceItemName ) )
                                                 {
                                                     title = shape.Name + ": Group xfer";
 
@@ -353,7 +369,7 @@ namespace OfficeItemTransfer.Excel
 
                                             else if( Microsoft.Office.Core.MsoShapeType.msoTextBox == shape.Type )
                                             {
-                                                if( shape.Name.Equals( excelXferObject.ExcelNamedRangeName ) )
+                                                if( shape.Name.Equals( excelXferObject.SourceItemName ) )
                                                 {
                                                     title = shape.Name + ": TextBox xfer";
 

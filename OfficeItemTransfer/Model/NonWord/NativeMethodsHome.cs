@@ -27,6 +27,11 @@ namespace OfficeItemTransfer.Model.NonWord
         [DllImport( "User32.dll", EntryPoint = "FindWindow" )]
         public static extern Int32 FindWindow( String lpClassName, String lpWindowName );
 
+        [DllImport( "User32.Dll", EntryPoint = "PostMessageA" )]
+        public static extern bool PostMessageA( IntPtr hWnd, uint msg, int wParam, int lParam );
+
+        [DllImport( "user32.dll" )]
+        public static extern IntPtr PostMessage( IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam );
 
         /*
         [DllImport( "user32.dll", CharSet = CharSet.Auto )]

@@ -1,6 +1,5 @@
 ﻿//using System.Xml.Linq;
 
-using OfficeItemTransfer.Utilities;
 using System.Collections.Generic;
 
 namespace OfficeItemTransfer.Model.NonWord
@@ -11,17 +10,9 @@ namespace OfficeItemTransfer.Model.NonWord
         public event IMessaging.UpdateMessageHandler UpdateMessage;
         public event IMessaging.ProcessingCompleteHandler ProcessingComplete;
         public event IMessaging.ErrorOccurredHandler ErrorOccurred;
-        object IWorker.Application { get { return null; } }
 
-        private object application;
-        //private Microsoft.Office.Interop.Excel.Application application;
-
-        //public NonWordWorker( object application )
         public NonWordWorker()
         {
-            //if( application == null ) throw new System.Exception( "application is null" );
-            //this.application = application;
-
         }
 
         public void Dispose( bool all ) { }
@@ -54,18 +45,17 @@ namespace OfficeItemTransfer.Model.NonWord
         private void ExecuteIt( Settings.OutputCustom outputCustom )
         {
 
-            //SendKeysToApp sendKeysToApp = new SendKeysToAppCustom( this.application, outputCustom.AppName, outputCustom.SubName );
             SendKeysToApp sendKeysToApp = new SendKeysToAppCustom( outputCustom.AppName, outputCustom.SubName );
 
             sendKeysToApp.SendKeys( "%{l}" );// for the office form test app this "clears" the form 
 
             for( int index = 0; index < outputCustom.DataList.Count; index++ )
             {
-                ConsoleEx.Log( outputCustom.DataList[index] );
+                //ConsoleEx.Log( outputCustom.DataList[index] );
 
                 sendKeysToApp.SendKeys( outputCustom.DataList[index] );
                 int tabs = outputCustom.Tabs[index];
-                ConsoleEx.Log( tabs );
+                //ConsoleEx.Log( tabs );
                 for( int tabIndex = 0; tabIndex < tabs; tabIndex++ )
                     sendKeysToApp.SendKeys( "{TAB}" );
             }

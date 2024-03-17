@@ -2,7 +2,7 @@
 {
     public interface IWorker : IMessaging
     {
-        object Application { get; }
+        //object Application { get; }
 
         //delegate void UpdateMessageHandler( Message message );
         //event UpdateMessageHandler UpdateMessage;
