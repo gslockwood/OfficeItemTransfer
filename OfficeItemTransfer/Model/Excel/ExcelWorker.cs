@@ -74,7 +74,6 @@ namespace OfficeItemTransfer.Excel
             if( application == null )
                 throw new Exception( "Excel Application is null" );
 
-
             Settings settings = data as Settings;
             if( settings == null )
                 throw new Exception( "Settings is null" );

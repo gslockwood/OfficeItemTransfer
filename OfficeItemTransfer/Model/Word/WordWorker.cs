@@ -15,7 +15,7 @@ namespace OfficeItemTransfer.Model.Word
         public event IMessaging.ErrorOccurredHandler ErrorOccurred;
 
         private Microsoft.Office.Interop.Word.Application application;
-        private Document mainItem = null;
+        private Microsoft.Office.Interop.Word.Document mainItem = null;
 
         public WordWorker() : base()
         {
@@ -34,7 +34,122 @@ namespace OfficeItemTransfer.Model.Word
             if( application == null )
                 throw new Exception( "Word Application is null" );
 
-            //mainItem = application.Documents.Open( (string)data );
+            Settings settings = data as Settings;
+            if( settings == null )
+                throw new Exception( "Settings is null" );
+
+            Settings.SourcesObject.WordSourceData wordSourceData = settings.Sources.Word;
+
+            wordSourceData.Validate();
+
+            string fileName = wordSourceData.ExcelFullFileNamePath;
+            object oMissing = System.Reflection.Missing.Value;
+
+            Microsoft.Office.Interop.Word.Document document = null;
+
+        again:
+
+            IList<Settings.WordItem> wordItems = new List<Settings.WordItem>();
+
+            try
+            {
+                mainItem = application.Documents.Open( fileName );
+
+                //Microsoft.Office.Interop.Word.Bookmark bookmark = mainItem.Bookmarks[1];
+
+                int i = 9;
+                //mainItem.Bookmarks["Sandoval"]
+
+                foreach( Settings.SourcesObject.WordSourceData.Document doc in wordSourceData.Documents )
+                {
+                    Microsoft.Office.Interop.Word.Bookmark bookmark = null;
+
+                    foreach( Settings.XferObject xferObject in doc.XferObjects )
+                    {
+                        Settings.WordItem wordItem = xferObject.WordOutput;
+                        try
+                        {
+                            bookmark = mainItem.Bookmarks[xferObject.SourceItemName];
+                            if( bookmark != null )
+                            {
+                                Microsoft.Office.Interop.Word.Range range = bookmark.Range;
+                                if( range != null )
+                                {
+                                    ConsoleEx.Log( range.Text );
+
+                                    ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = range;
+                                    wordItems.Add( wordItem );
+
+                                    string title = xferObject.SourceItemName + ": Work Bookmark object xfer";
+
+                                    UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}", title ) ) );
+                                    break;
+
+                                }
+                                //
+                            }
+                        }
+                        catch( Exception ex )
+                        {
+                            continue;
+                        }
+                    }
+
+
+
+                    //goto again;
+
+                }
+
+                //goto again;
+                FileNamesEx fileNamesEx = new FileNamesEx();
+                IList<string> list = new List<string>();
+                list.Add( wordSourceData.WordFullFileNamePath );
+                fileNamesEx.FileNamesList = list;
+
+
+                WordOutputInfo wordOutputInfo = new WordOutputInfo();
+                wordOutputInfo.WordFullFileNamePath = wordSourceData.WordFullFileNamePath;
+                wordOutputInfo.DestinationPath = wordSourceData.DestinationPath;
+                wordOutputInfo.FileNames = fileNamesEx;
+
+                wordOutputInfo.multiGroupingWordItems = null;
+                wordOutputInfo.wordItems = wordItems;
+
+                ProcessingComplete?.Invoke( new SourceMessage( Message.Type.Complete, this.GetType().Name + " Complete" ), wordOutputInfo, null );
+
+                return new OutputPackage( wordOutputInfo, null );
+
+
+            }
+            catch( Exception ex )
+            {
+                throw ex;
+            }
+
+            /*
+
+                        Settings.SourcesObject.PowerPointSourceData powerPointSourceData = settings.Sources.PowerPoint;
+
+
+                        string fileName = powerPointSourceData.ExcelFullFileNamePath;
+
+                        mainItem = application.Presentations.Open(
+                            fileName,
+                            Microsoft.Office.Core.MsoTriState.msoTrue,
+                            Microsoft.Office.Core.MsoTriState.msoTrue,
+                            Microsoft.Office.Core.MsoTriState.msoTrue );//msoFalse  msoTrue 
+
+
+                        if( powerPointSourceData == null || powerPointSourceData.Slides == null )
+                            throw new Exception( "settings.Sources.PowerPoint == null" );
+
+                        powerPointSourceData.Validate();
+
+                        // do things here
+                        foreach( Microsoft.Office.Interop.PowerPoint.Slide slide in mainItem.Slides )
+                        */
+
 
             return null;
         }
@@ -45,11 +160,12 @@ namespace OfficeItemTransfer.Model.Word
             if( !( data is WordOutputInfo ) ) throw new ArgumentException( "data parmeter is incorrect type" );
 
 
-            Document document = null;
+            Microsoft.Office.Interop.Word.Document document = null;
 
             WordOutputInfo outputInfo = data as WordOutputInfo;
 
             //try            {
+
             outputInfo.Validate();
 
             UpdateMessage?.Invoke( this, new DestinationMessage( string.Format( "Preparing files in {0} folder", outputInfo.DestinationPath ) ) );
@@ -168,7 +284,7 @@ namespace OfficeItemTransfer.Model.Word
         }
 
 
-        private void SetUpSingleGroupFromWordItems( Document document, IList<Settings.WordItem> wordItems )
+        private void SetUpSingleGroupFromWordItems( Microsoft.Office.Interop.Word.Document document, IList<Settings.WordItem> wordItems )
         {
             foreach( Settings.WordItem wordItem in wordItems )
             {
@@ -223,13 +339,25 @@ namespace OfficeItemTransfer.Model.Word
                                 //
                             }
 
+                            //Microsoft.Office.Interop.Word.Range
+
                             else
                             {
                                 // only Bookmarks make sense
                                 Bookmark bookmarkToUse = WordUtilities.GetBookmarkByWordItem( document.Bookmarks, wordItem );
                                 if( bookmarkToUse == null ) continue;
 
-                                if( item.CopyTableData is Microsoft.Office.Interop.Excel.Shape )
+                                if( item.CopyTableData is Microsoft.Office.Interop.Word.Range )
+                                {
+                                    Microsoft.Office.Interop.Word.Range tempRange = (Microsoft.Office.Interop.Word.Range)item.CopyTableData;
+
+                                    tempRange.Select();
+                                    tempRange.Copy();
+
+                                }
+
+
+                                else if( item.CopyTableData is Microsoft.Office.Interop.Excel.Shape )
                                 {
                                     Microsoft.Office.Interop.Excel.Shape tempRange = (Microsoft.Office.Interop.Excel.Shape)item.CopyTableData;
 
@@ -294,7 +422,7 @@ namespace OfficeItemTransfer.Model.Word
             //
         }
 
-        private void SetUpMultiGroupFromWordItems( Document document, Settings.WordOutputRangeDataItem wordItem )
+        private void SetUpMultiGroupFromWordItems( Microsoft.Office.Interop.Word.Document document, Settings.WordOutputRangeDataItem wordItem )
         {
             Table tableToUse = WordUtilities.GetTableByWordItem( document.Tables, wordItem );
             if( tableToUse == null )

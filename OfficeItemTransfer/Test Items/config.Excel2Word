@@ -8,7 +8,7 @@
 	},
 	"Sources": {
 		"PowerPoint": {
-			"ExcelFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\Intoduction Slide.pptx",
+			"ExcelFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\Introduction Slide.pptx",
 			"WordFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\SingleFileTest.docx",
 			"DestinationPath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\",
 			"Slides": [
@@ -38,11 +38,24 @@
 				}
 			]
 		},
-		"WordXXX": {
-			"ExcelFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\Intoduction Slide.pptx",
-			"WordFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\Membership Best.dotx",
+		"Word": {
+			"ExcelFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\Word2WordSource.docx",
+			"WordFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\Word2WordDest.docx",
 			"DestinationPath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\",
-			"Documents": []
+			"Documents": [
+				{
+					"Name": "Document1",
+					"XferObjects": [
+						{
+							"SourceItemName": "Sandoval",
+							"WordOutput": {
+								"WordBookmarkName": "BookmarkB",
+								"ObjectTransferType": true
+							}
+						}
+					]
+				}
+			]
 		},
 		"Excel": {
 			"ExcelFullFileNamePath": "C:\\Users\\george s. lockwood\\OneDrive\\Documents\\Excel2Word\\HelloWorld TEST.xlsx",
