@@ -162,6 +162,9 @@ namespace OfficeItemTransfer.Excel
                         Settings.OutputCustom customOutput = excelXferObject.CustomOutput;
                         Settings.WordItem wordItem = excelXferObject.WordOutput;
 
+                        if( ( customOutput == null ) && ( wordItem == null ) )
+                            continue;
+
                         string title = string.Empty;
 
                         if( excelXferObject.MultiLine )
@@ -209,8 +212,7 @@ namespace OfficeItemTransfer.Excel
 
                                 Range range = name.RefersToRange;
 
-
-                                if( ( wordItem != null ) && ( wordItem is Settings.WordOutputObjectItem ) )
+                                if( wordItem is Settings.WordOutputObjectItem )
                                 {
                                     title = name.Name + ": Entire object xfer";
 
@@ -223,189 +225,161 @@ namespace OfficeItemTransfer.Excel
                                     //
                                 }
 
-                                else
+                                else if( wordItem is Settings.WordOutputRangeDataItem )
                                 {
-                                    if( ( wordItem != null ) && ( wordItem is Settings.WordOutputRangeDataItem ) )
+                                    System.Collections.Generic.IList<string> dataList = new System.Collections.Generic.List<string>();
+                                    title = Convert.ToString( ( (Range)range.Cells[1, excelXferObject.SourceItemNameColumns[0]] ).Value2 );
+
+                                    for( int columnsIndex = 0; columnsIndex < excelXferObject.SourceItemNameColumns.Count; columnsIndex++ )
+                                        dataList.Add( Convert.ToString( ( (Range)range.Cells[1, excelXferObject.SourceItemNameColumns[columnsIndex]] ).Value2 ) );
+
+                                    if( customOutput != null )
                                     {
-                                        System.Collections.Generic.IList<string> dataList = new System.Collections.Generic.List<string>();
-                                        title = Convert.ToString( ( (Range)range.Cells[1, excelXferObject.SourceItemNameColumns[0]] ).Value2 );
-
-                                        for( int columnsIndex = 0; columnsIndex < excelXferObject.SourceItemNameColumns.Count; columnsIndex++ )
-                                            dataList.Add( Convert.ToString( ( (Range)range.Cells[1, excelXferObject.SourceItemNameColumns[columnsIndex]] ).Value2 ) );
-
-                                        if( customOutput != null )
-                                        {
-                                            customOutput.DataList = dataList;
-                                            customOutputList.Add( customOutput );
-                                        }
-
-                                        if( wordItem != null )
-                                        {
-                                            ( (Settings.WordOutputRangeDataItem)wordItem ).ExcelDataValues = dataList;
-                                            wordItems.Add( wordItem );
-                                        }
-
+                                        customOutput.DataList = dataList;
+                                        customOutputList.Add( customOutput );
                                     }
 
-
-                                    //else  where would this go?
-                                    //{
-                                    //    object[,] dataList = new object[range.Rows.Count, range.Columns.Count];
-
-                                    //    for( int rowIndex = 1; rowIndex <= range.Rows.Count; rowIndex++ )
-                                    //    {
-                                    //        for( int columnsIndex = 1; columnsIndex <= range.Columns.Count; columnsIndex++ )
-                                    //        {
-                                    //            dataList[rowIndex - 1, columnsIndex - 1] =
-                                    //                ( (Range)range.Cells[rowIndex, columnsIndex] ).Value2;
-                                    //        }
-                                    //        //DataList.Add( range.EntireRow );
-                                    //    }
-
-                                    // something like wordItems.Add( new Settings.WordOutputObjectItem( wordItem, range ) );
-
-                                    //}
+                                    if( wordItem != null )
+                                    {
+                                        ( (Settings.WordOutputRangeDataItem)wordItem ).ExcelDataValues = dataList;
+                                        wordItems.Add( wordItem );
+                                    }
 
                                     UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}-{1}", name.Name, title ) ) );
 
                                     break;
 
                                 }
-
-                                //UpdateMessage?.Invoke( new Message( string.Format( "SingleGrouping: {0}-{1}", name.Name, title ) ) );
                                 //
-
                             }
 
 
                             //shapes and things
-                            if( ( wordItem != null ) && ( wordItem is Settings.WordOutputObjectItem ) )
+                            Microsoft.Office.Interop.Excel.Shapes shapes = worksheet.Shapes;
+                            //if( shapes != null && shapes.Count > 0 )
                             {
-                                Microsoft.Office.Interop.Excel.Shapes shapes = worksheet.Shapes;
-                                if( shapes != null && shapes.Count > 0 )
+                                foreach( Shape shape in shapes )
                                 {
-                                    foreach( Shape shape in shapes )
+                                    ConsoleEx.Log( worksheet.Name + " - " + wordItem.Name + " - " + shape.Name );
+
+                                    try
                                     {
-                                        ConsoleEx.Log( worksheet.Name + " - " + wordItem.Name + " - " + shape.Name );
-
-                                        try
+                                        if( shape.Name.Equals( excelXferObject.SourceItemName ) )
                                         {
-                                            ( (Settings.WordOutputObjectItem)wordItem ).MsoShapeType = shape.Type;
+                                            ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = shape;
+                                            wordItems.Add( wordItem );
 
-                                            if( shape.Name.Equals( excelXferObject.SourceItemName ) )
+                                            title = shape.Name + ": Entire object xfer";
+
+                                            UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}-{1}", wordItem.Name, title ) ) );
+
+                                            break;
+                                        }
+
+                                        continue;
+
+
+                                        if( Microsoft.Office.Core.MsoShapeType.msoChart == shape.Type )
+                                        {
+                                            Microsoft.Office.Interop.Excel.Chart chart = shape.Chart;
+                                            if( chart != null )
                                             {
-                                                ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = shape;
-                                                wordItems.Add( wordItem );
-
-                                                title = shape.Name + ": Entire object xfer";
-
-                                                UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}-{1}", wordItem.Name, title ) ) );
-
-                                                break;
-                                            }
-
-                                            continue;
-
-
-                                            if( Microsoft.Office.Core.MsoShapeType.msoChart == shape.Type )
-                                            {
-                                                Microsoft.Office.Interop.Excel.Chart chart = shape.Chart;
-                                                if( chart != null )
+                                                ConsoleEx.Log( "chart:" + chart.Name );
+                                                if( chart.Name.Equals( worksheet.Name + " " + excelXferObject.SourceItemName ) )
                                                 {
-                                                    ConsoleEx.Log( "chart:" + chart.Name );
-                                                    if( chart.Name.Equals( worksheet.Name + " " + excelXferObject.SourceItemName ) )
-                                                    {
-                                                        title = chart.Name + ": Chart xfer";
+                                                    title = chart.Name + ": Chart xfer";
 
-                                                        ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = chart;
-                                                        wordItems.Add( wordItem );
+                                                    ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = chart;
+                                                    wordItems.Add( wordItem );
 
-                                                        UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}-{1}", wordItem.Name, title ) ) );
+                                                    UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}-{1}", wordItem.Name, title ) ) );
 
-                                                        break;
-                                                        //
-                                                    }
+                                                    break;
                                                     //
                                                 }
                                                 //
                                             }
-                                            else if( Microsoft.Office.Core.MsoShapeType.msoPicture == shape.Type )
+                                            //
+                                        }
+                                        else if( Microsoft.Office.Core.MsoShapeType.msoPicture == shape.Type )
+                                        {
+                                            Microsoft.Office.Interop.Excel.Picture picture = (Picture)shape.DrawingObject;
+
+                                            //ConsoleEx.Log( "picture:" + picture.Name );
+                                            //if( picture.Name.Equals( worksheet.Name + " " + excelXferObject.ExcelNamedRangeName ) )
+                                            if( picture.Name.Equals( excelXferObject.SourceItemName ) )
                                             {
-                                                Microsoft.Office.Interop.Excel.Picture picture = (Picture)shape.DrawingObject;
+                                                title = shape.Name + ": Picture xfer";
 
-                                                //ConsoleEx.Log( "picture:" + picture.Name );
-                                                //if( picture.Name.Equals( worksheet.Name + " " + excelXferObject.ExcelNamedRangeName ) )
-                                                if( picture.Name.Equals( excelXferObject.SourceItemName ) )
-                                                {
-                                                    title = shape.Name + ": Picture xfer";
+                                                ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = picture;
+                                                wordItems.Add( wordItem );
 
-                                                    ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = picture;
-                                                    wordItems.Add( wordItem );
+                                                UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}-{1}", shape.Name, title ) ) );
 
-                                                    UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}-{1}", shape.Name, title ) ) );
-
-                                                    break;
-                                                }
-
+                                                break;
                                             }
-
-                                            else if( Microsoft.Office.Core.MsoShapeType.msoGroup == shape.Type )// flowchartgroup
-                                            {
-                                                if( shape.Name.Equals( excelXferObject.SourceItemName ) )
-                                                {
-                                                    title = shape.Name + ": Group xfer";
-
-                                                    ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = shape;
-                                                    wordItems.Add( wordItem );
-
-                                                    UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}-{1}", shape.Name, title ) ) );
-
-                                                    break;
-
-                                                }
-
-                                            }
-
-                                            else if( Microsoft.Office.Core.MsoShapeType.msoTextBox == shape.Type )
-                                            {
-                                                if( shape.Name.Equals( excelXferObject.SourceItemName ) )
-                                                {
-                                                    title = shape.Name + ": TextBox xfer";
-
-                                                    ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = shape;
-                                                    wordItems.Add( wordItem );
-
-                                                    UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}-{1}", shape.Name, title ) ) );
-
-                                                    break;
-
-                                                }
-
-                                            }
-
-                                            else if( Microsoft.Office.Core.MsoShapeType.msoLinkedPicture == shape.Type )
-                                            {
-                                            }
-                                            else if( Microsoft.Office.Core.MsoShapeType.msoCanvas == shape.Type )
-                                            {
-                                            }
-                                            else if( Microsoft.Office.Core.MsoShapeType.msoDiagram == shape.Type )
-                                            {
-                                            }
-                                            else
-                                            {
-                                            }
-
-                                            continue;
-
 
                                         }
-                                        catch( Exception ex )
+
+                                        else if( Microsoft.Office.Core.MsoShapeType.msoGroup == shape.Type )// flowchartgroup
+                                        {
+                                            if( shape.Name.Equals( excelXferObject.SourceItemName ) )
+                                            {
+                                                title = shape.Name + ": Group xfer";
+
+                                                ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = shape;
+                                                wordItems.Add( wordItem );
+
+                                                UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}-{1}", shape.Name, title ) ) );
+
+                                                break;
+
+                                            }
+
+                                        }
+
+                                        else if( Microsoft.Office.Core.MsoShapeType.msoTextBox == shape.Type )
+                                        {
+                                            if( shape.Name.Equals( excelXferObject.SourceItemName ) )
+                                            {
+                                                title = shape.Name + ": TextBox xfer";
+
+                                                ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = shape;
+                                                wordItems.Add( wordItem );
+
+                                                UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}-{1}", shape.Name, title ) ) );
+
+                                                break;
+
+                                            }
+
+                                        }
+
+                                        /*
+                                        else if( Microsoft.Office.Core.MsoShapeType.msoLinkedPicture == shape.Type )
                                         {
                                         }
+                                        else if( Microsoft.Office.Core.MsoShapeType.msoCanvas == shape.Type )
+                                        {
+                                        }
+                                        else if( Microsoft.Office.Core.MsoShapeType.msoDiagram == shape.Type )
+                                        {
+                                        }
+                                        else
+                                        {
+                                        }
+                                        */
+
+                                        continue;
+
+
+                                    }
+                                    catch( Exception ex )
+                                    {
                                     }
                                 }
                             }
+
 
                         }
 

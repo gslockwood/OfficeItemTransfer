@@ -1,5 +1,4 @@
-﻿using Microsoft.Office.Core;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Text;
 
 namespace OfficeItemTransfer.Model
@@ -47,7 +46,7 @@ namespace OfficeItemTransfer.Model
         public class WordOutputObjectItem : WordItem
         {
             public object CopyTableData { get; set; }
-            public MsoShapeType MsoShapeType { get; internal set; }
+            //public MsoShapeType MsoShapeType { get; internal set; }
 
             public WordOutputObjectItem() : base() { }
 

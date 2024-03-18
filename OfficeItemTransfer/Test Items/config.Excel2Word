@@ -49,10 +49,25 @@
 						{
 							"SourceItemName": "Sandoval",
 							"WordOutput": {
-								"WordBookmarkName": "BookmarkB",
+								"WordBookmarkName": "Bookmark1",
+								"ObjectTransferType": true
+							}
+						},
+						{
+							"SourceItemName": "Table1",
+							"WordOutput": {
+								"WordBookmarkName": "Bookmark2",
+								"ObjectTransferType": true
+							}
+						},
+						{
+							"SourceItemName": "Star",
+							"WordOutput": {
+								"WordBookmarkName": "Bookmark3",
 								"ObjectTransferType": true
 							}
 						}
+						
 					]
 				}
 			]

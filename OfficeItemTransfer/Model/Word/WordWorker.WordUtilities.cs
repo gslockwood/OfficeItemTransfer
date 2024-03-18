@@ -53,6 +53,70 @@ namespace OfficeItemTransfer.Model.Word
             //
         }
 
+        public static Bookmark GetBookmarkBySourceItemName( Bookmarks collection, string sourceItemName )
+        {
+            foreach( Bookmark item in collection )
+            {
+                if( ( item.Name == null ) || ( sourceItemName == null ) ) continue;
+                if( !item.Name.Equals( sourceItemName ) ) continue;
+
+                return item;
+            }
+
+            return null;
+        }
+        public static Table GetTableBySourceItemName( Tables collection, string sourceItemName )
+        {
+            foreach( Table item in collection )
+            {
+                if( ( item.Title == null ) || ( sourceItemName == null ) ) continue;
+                if( !item.Title.Equals( sourceItemName ) ) continue;
+
+                return item;
+            }
+
+            return null;
+        }
+        public static Shape GetShapeBySourceItemName( Shapes collection, string sourceItemName )
+        {
+            foreach( Shape item in collection )
+            {
+                if( ( item.Name == null ) || ( sourceItemName == null ) ) continue;
+                if( !item.Name.Equals( sourceItemName ) ) continue;
+
+                return item;
+            }
+
+            return null;
+
+        }
+
+
+        internal static Shape GetShapeByWordItem( Shapes collection, Settings.WordOutputObjectItem wordItem )
+        {
+            if( string.IsNullOrEmpty( wordItem.Name ) )
+            {
+                // not tested !!  not tested !!  not tested !!  not tested !! 
+                if( wordItem.Index == 0 ) throw new Exception( "wordItem.Index cannot be 0" );
+                return collection[wordItem.Index];
+            }
+            else
+            {
+                foreach( Shape item in collection )
+                {
+                    if( ( item.Name == null ) || ( wordItem.Name == null ) ) continue;
+                    if( !item.Name.Equals( wordItem.Name ) ) continue;
+
+                    return item;
+                }
+            }
+
+            return null;
+            //
+        }
+
+
+
 
         public static void SetValuesByWordItem( Table tableToUse, Settings.WordOutputRangeDataItem wordItem )
         {
@@ -74,6 +138,9 @@ namespace OfficeItemTransfer.Model.Word
                 }
             }
         }
+
+
+
 
         /*
         public static Section GetSection( Sections collection, Settings.Grouping grouping )

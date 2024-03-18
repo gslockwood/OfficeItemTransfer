@@ -90,15 +90,13 @@ namespace OfficeItemTransfer.Model.PowerPoint
                 {
                     foreach( Settings.XferObject xferObject in sl.XferObjects )
                     {
-                        Settings.WordItem wordItem = xferObject.WordOutput;
+                        Settings.WordOutputObjectItem wordItem = (Settings.WordOutputObjectItem)xferObject.WordOutput;
+                        string title = sl.Name + ": Entire slide object xfer";
 
                         if( slide.Name.Equals( xferObject.SourceItemName ) )
                         {
-                            //( (Settings.WordOutputObjectItem)wordItem ).MsoShapeType = 
-                            ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = slide;
+                            wordItem.CopyTableData = slide;
                             wordItems.Add( wordItem );
-
-                            string title = sl.Name + ": Entire slide object xfer";
 
                             UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}", title ) ) );
                             continue;
@@ -106,18 +104,16 @@ namespace OfficeItemTransfer.Model.PowerPoint
 
                         foreach( Microsoft.Office.Interop.PowerPoint.Shape shape in slide.Shapes )
                         {
-                            ConsoleEx.Log( sl.Name + " - " + wordItem.Name + " - " + shape.Name );
+                            if( shape.Name.Equals( xferObject.SourceItemName ) )
+                            {
+                                wordItem.CopyTableData = shape;
+                                wordItems.Add( wordItem );
 
-                            if( !shape.Name.Equals( xferObject.SourceItemName ) ) continue;
+                                title = shape.Name + ": Entire object xfer";
 
-                            ( (Settings.WordOutputObjectItem)wordItem ).MsoShapeType = shape.Type;
-                            ( (Settings.WordOutputObjectItem)wordItem ).CopyTableData = shape;
-                            wordItems.Add( wordItem );
-
-                            string title = shape.Name + ": Entire object xfer";
-
-                            UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}", title ) ) );
-                            break;
+                                UpdateMessage?.Invoke( this, new SourceMessage( string.Format( "SingleGrouping: {0}", title ) ) );
+                                break;
+                            }
 
                         }
                         //

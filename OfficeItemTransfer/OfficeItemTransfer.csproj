@@ -135,14 +135,17 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
     <None Include="Test Items\config.Excel2Word" />
+    <None Include="Test Items\Copysheet - Shortcut.lnk" />
     <None Include="Test Items\copysheet.bat" />
     <None Include="Test Items\HelloWorld TEST.xlsx" />
     <None Include="Test Items\HelloWorld.xlsx" />
     <None Include="Test Items\Introduction Slide.pptx" />
     <None Include="Test Items\Membership Best.dotx" />
+    <None Include="Test Items\Movefile - Shortcut.lnk" />
     <None Include="Test Items\movefiles.bat" />
     <None Include="Test Items\SingleFile.docx" />
     <None Include="Test Items\SingleFileTest.docx" />
+    <None Include="Test Items\Word2WordDest - Ori.docx" />
     <None Include="Test Items\Word2WordDest.docx" />
     <None Include="Test Items\Word2WordSource.docx" />
   </ItemGroup>
